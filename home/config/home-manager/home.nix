@@ -16,10 +16,10 @@
       bat
       btop
       bun
+      capnproto
       cmake
       delta
       diffnav
-      difftastic
       dtach
       dua
       emacs
@@ -29,6 +29,7 @@
       fd
       fzf
       git
+      git-lfs
       glib.dev
       hunspellDicts.en_US
       jj-starship
@@ -52,8 +53,10 @@
       patchelf
       pcre2.dev
       prettier
+      protobuf
       ripgrep
       rsync
+      ruff
       sccache
       serie
       shellcheck
@@ -61,7 +64,10 @@
       starship
       tombi
       tree
+      ty
+      typescript
       unzip
+      uv
       yazi
       zoxide
       zstd
