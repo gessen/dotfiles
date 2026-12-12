@@ -1,6 +1,7 @@
 ---
 packages_aur:
   - anki-bin
+  - jj-starship-git
   - mkinitcpio-firmware
   - mpv-thumbfast-git
   - mpv-uosc

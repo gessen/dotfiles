@@ -35,6 +35,7 @@ dotfiles:
   - config/serie/config.toml
   - config/yazi/keymap.toml
   - config/yazi/yazi.toml
+  - config/starship.toml
   - local/share/cargo/config.toml
   - local/share/emacs/mc-lists.el
   - ssh/config

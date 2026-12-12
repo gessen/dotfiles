@@ -622,11 +622,15 @@ if type -q zoxide
     source $zoxide_init
 end
 
-## Plugins
+### Starship
 
-set hydro_color_pwd $fish_color_cwd
-set hydro_color_git brblue
-set fish_prompt_pwd_dir_length 2
+if type -q starship
+    set -l starship_init $__fish_cache_dir/starship-init.fish
+    if test (type -p starship) -nt $starship_init; or ! test -s $starship_init
+        starship init fish --print-full-init >$starship_init
+    end
+    source $starship_init
+end
 
 # Local Variables:
 # outline-regexp: "##+ "

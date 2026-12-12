@@ -54,6 +54,7 @@ packages:
   - serie
   - shfmt
   - signal-desktop
+  - starship
   - tombi
   - tree
   - ttf-nerd-fonts-symbols
