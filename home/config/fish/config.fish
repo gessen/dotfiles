@@ -17,6 +17,7 @@ set -gx ANSIBLE_HOME $xdg_config_home/ansible
 set -gx CARGO_HOME $xdg_data_home/cargo
 set -gx GNUPGHOME $xdg_data_home/gnupg
 set -gx GTK2_RC_FILES $xdg_config_home/gtk-2.0/settings.ini
+set -gx NPM_CONFIG_USERCONFIG $xdg_config_home/npm/npmrc
 set -gx PI_CONFIG_DIR $xdg_config_home_rel/omp
 set -gx RIPGREP_CONFIG_PATH $xdg_config_home/ripgrep/config
 set -gx RUSTUP_HOME $xdg_data_home/rustup
@@ -530,6 +531,23 @@ abbr -a jwa jj workspace add
 abbr -a jwf jj workspace forget
 abbr -a jwl jj workspace list
 abbr -a jwr jj workspace remove
+
+### Agents
+
+function agent-skills-add
+    for skill in \
+        AminBlg/SimpleEnglish \
+        blader/humanizer \
+        bassuniz/explain-diff-html \
+        dietrichgebert/ponytail \
+
+    npx skills add $skill --global --yes --agent universal
+    end
+end
+
+function agent-skills-update
+    npx skills update --global --yes
+end
 
 ### Atuin
 
