@@ -178,18 +178,16 @@ set -gx LESS $LESS
 ### Editor
 
 function ef -d "Open selected files with EDITOR or xdg-open with fd+fzf"
-    set -f fd_cmd fd --type file --color=always
-    set -f fzf_execute "printf '%s\0' {+} \
-        | xargs -0 $EDITOR"
-    set -f fzf_xdg_execute "printf '%s\0' {+} \
-        | xargs -0 -n 1 xdg-open 2>/dev/null"
-    set -f fzf_cmd fzf --layout=reverse --ansi --exit-0 --multi \
+    set -f fd_cmd fd --type file --color=always --print0
+    set -f fzf_execute '$EDITOR {+}'
+    set -f fzf_open 'for file in {+}; xdg-open "$file" 2>/dev/null; end'
+    set -f fzf_cmd fzf --ansi --layout=reverse --exit-0 --multi --read0 \
         --preview="bat --style=default --color=always \
         --theme=$fish_terminal_color_theme \
         {}" \
         --preview-window="up,60%" \
         --bind="enter:execute($fzf_execute)+deselect-all" \
-        --bind="ctrl-o:execute($fzf_xdg_execute)+deselect-all"
+        --bind="ctrl-o:execute-silent($fzf_open)+deselect-all"
     $fd_cmd $argv | $fzf_cmd
 end
 
