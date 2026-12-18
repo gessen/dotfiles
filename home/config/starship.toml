@@ -1,0 +1,27 @@
+#:schema https://starship.rs/config-schema.json
+
+add_newline = false
+format = """
+$directory\
+${custom.jj}\
+$cmd_duration\
+$status\
+$character
+"""
+
+[directory]
+style = "green"
+repo_root_style = "cyan"
+fish_style_pwd_dir_length = 2
+
+[custom.jj]
+when = "jj-starship detect"
+shell = ["jj-starship"]
+format = "$output "
+
+[cmd_duration]
+min_time = 1000
+format = "$duration "
+
+[status]
+disabled = false
