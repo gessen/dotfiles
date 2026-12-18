@@ -197,7 +197,12 @@ function eg -d "Open files with EDITOR with rg+fzf"
     if test (count $argv) = 0
         return
     end
-    set -f rg_cmd rg --no-heading --line-number --column --color=always
+    set -f rg_cmd rg \
+        --no-heading \
+        --line-number \
+        --column \
+        --with-filename \
+        --color=always
     if test (string match --entire emacs "$EDITOR")
         set -f fzf_execute "printf '%s\n' {+} \
             | awk -F: '{printf \"+%s:%s%c%s%c\", \$2, \$3, 0, \$1, 0}' \
