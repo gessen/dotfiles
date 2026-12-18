@@ -33,6 +33,7 @@ dotfiles:
   - config/rustfmt/rustfmt.toml
   - config/sccache/config
   - config/serie/config.toml
+  - config/yazi/keymap.toml
   - config/yazi/yazi.toml
   - local/share/cargo/config.toml
   - local/share/emacs/mc-lists.el
