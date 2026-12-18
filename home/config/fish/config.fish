@@ -194,30 +194,32 @@ function ef -d "Open selected files with EDITOR or xdg-open with fd+fzf"
 end
 
 function eg -d "Open files with EDITOR with rg+fzf"
-    if test (count $argv) = 0
-        return
-    end
+    test (count $argv) -gt 0; or return
+
     set -f rg_cmd rg \
         --no-heading \
         --line-number \
         --column \
         --with-filename \
         --color=always
-    if test (string match --entire emacs "$EDITOR")
-        set -f fzf_execute "printf '%s\n' {+} \
-            | awk -F: '{printf \"+%s:%s%c%s%c\", \$2, \$3, 0, \$1, 0}' \
-            | xargs -0 $EDITOR"
+
+    if string match -q 'emacs*' -- $EDITOR[1]
+        set -f awk_format '{printf "+%s:%s%c%s%c", $2, $3, 0, $1, 0}'
     else
-        set -f fzf_execute "printf '%s\n' {+} \
-            | awk -F: '{printf \"%s:%s:%s%c\", \$1, \$2, \$3, 0}'\
-            | xargs -0 $EDITOR"
+        set -f awk_format '{printf "%s:%s:%s%c", $1, $2, $3, 0}'
     end
-    set -f fzf_cmd fzf --layout=reverse --ansi --exit-0 --multi --delimiter=: \
+
+    set -f fzf_execute "printf '%s\n' {+1..3} \
+        | awk -F: '$awk_format' \
+        | xargs -0 $EDITOR"
+
+    set -f fzf_cmd fzf --ansi --layout=reverse --exit-0 --multi --delimiter=: \
         --preview="bat --style=default --color=always \
         --theme=$fish_terminal_color_theme \
-        --highlight-line={2} {1}" \
+        --highlight-line={2} -- {1}" \
         --preview-window="up,60%,+{2}+3/3,~3" \
         --bind="enter:execute($fzf_execute)+deselect-all"
+
     $rg_cmd $argv | $fzf_cmd
 end
 
