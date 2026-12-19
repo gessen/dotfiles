@@ -3882,6 +3882,17 @@ defeats the purpose of `corfu-sort-function'."
     "f f" #'fish-format-buffer
     "f r" #'fish-format-region))
 
+;;;; Groovy
+
+;; Package `groovy-mode' provides a major mode for editing Groovy source files.
+(use-package! groovy-mode
+  :config
+
+  (defhook! my--groovy-mode-setup ()
+    groovy-mode-hook
+    "Set custom settings for `groovy-mode'."
+    (setq-local fill-column 120)))
+
 ;;;; JavaScript
 
 ;; Feature `js' provides major mode for JavaScript, powered by tree-sitter.
@@ -3903,6 +3914,19 @@ defeats the purpose of `corfu-sort-function'."
   (set-leader-keys-for-major-mode! 'js-ts-mode
     "f f" #'prettier-buffer
     "f r" #'prettier-region))
+
+;;;; Jenkinsfile
+
+;; Package `jenkinsfile-mode' provides a major mode for editing Jenkins
+;; declarative pipeline files.
+(use-package! jenkinsfile-mode
+  :mode ("Jenkinsfile-" "\\.pipeline$")
+  :config
+
+  (defhook! my--jenkinsfile-mode-setup ()
+    jenkinsfile-mode-hook
+    "Set custom settings for `jenkinsfile-mode'."
+    (setq-local fill-column 120)))
 
 ;;;; JSON
 
