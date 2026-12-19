@@ -461,21 +461,6 @@ if type -q bat
     abbr -a --position anywhere -- --help "--help 2>&1 | bat --plain --language help"
 end
 
-### Delta
-
-if type -q delta
-    function __delta_update_features --on-variable fish_terminal_color_theme
-        switch $fish_terminal_color_theme
-            case light
-                set -gx DELTA_FEATURES '+modus-operandi'
-            case dark
-                set -gx DELTA_FEATURES '+modus-vivendi'
-        end
-    end
-
-    __delta_update_features
-end
-
 ### Dua
 
 if type -q dua

@@ -5170,16 +5170,9 @@ This also disables line numbers and decorations."
                 ((string-prefix-p "--syntax-theme=" arg))
                 (t (push arg filtered)))))
       (cons (if (eq (frame-parameter nil 'background-mode) 'dark)
-                "--features=modus-vivendi"
-              "--features=modus-operandi")
+                "--features=dark"
+              "--features=light")
             (nreverse filtered))))
-
-  (defadvice! my--magit-delta-unset-features (fn &rest args)
-    :around #'magit-delta-call-delta-and-convert-ansi-escape-sequences
-    "Ignore terminal-specific Delta features for this invocation."
-    (let ((process-environment (copy-sequence process-environment)))
-      (setenv "DELTA_FEATURES" nil)
-      (apply fn args)))
 
   (defun magit-delta-toggle ()
     "Toggles `magit-delta-mode' and refreshes Magit."
