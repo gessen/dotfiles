@@ -5114,15 +5114,6 @@ if called with universal argument."
   ;; Show fine differences for all displayed diff hunks.
   (setopt magit-diff-refine-hunk 'all)
 
-  ;; The default location for git-credential-cache is in
-  ;; ~/.config/git/credential. However, if ~/.git-credential-cache/ exists, then
-  ;; it is used instead. Magit seems to be hardcoded to use the latter, so here
-  ;; we override it to have more correct behavior.
-  (require 'xdg)
-  (setopt magit-credential-cache-daemon-socket (expand-file-name
-                                                "git/credential/socket"
-                                                (xdg-cache-home)))
-
   ;; Display Magit buffers in the entire frame when displaying a status buffer.
   (setopt magit-display-buffer-function 'magit-display-buffer-fullframe-status-v1)
 

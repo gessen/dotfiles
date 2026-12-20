@@ -16,8 +16,6 @@
 	changed = yellow
 [commit]
 	verbose = true
-[credential]
-	helper = cache --timeout 3600
 [diff]
 	mnemonicprefix = true
 	algorithm = histogram
