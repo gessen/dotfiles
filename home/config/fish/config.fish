@@ -75,6 +75,13 @@ if type -q fcitx5
     set -gx XMODIFIERS @im=fcitx
 end
 
+### Kitty
+
+if type -q kitty
+    set -q TERMINFO; or set -gx TERMINFO (readlink -f (which kitty) | \
+        string replace bin/kitty lib/kitty/terminfo)
+end
+
 ### Ninja
 
 # Include the current load to the ninja status
