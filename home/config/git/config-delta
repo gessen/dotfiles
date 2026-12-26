@@ -1,7 +1,15 @@
 [core]
 	pager = delta
 [delta]
-	features = line-numbers decorations navigate
+	features = line-numbers decorations navigate tui
+[delta "tui"]
+	file-header = stat
+	start-folded = auto
+	view = diff-since git diff {commit}...
+	feature-key = side-by-side S
+	feature-key = line-numbers L
+	feature-key = difftastic *
+	feature-key = diff-since D
 [delta "decorations"]
 	file-style = yellow bold ul
 	file-decoration-style = yellow bold ul
@@ -9,6 +17,7 @@
 	hunk-header-style = file line-number syntax
 	hunk-header-decoration-style = blue box
 [delta "light"]
+	features = moved-light
 	syntax-theme = Modus Operandi
 	line-numbers-minus-style = "#d84a4f"
 	line-numbers-plus-style = "#6cc06c"
@@ -16,8 +25,8 @@
 	minus-emph-style = syntax bold "#f3b5af"
 	plus-style = syntax "#c1f2d1"
 	plus-emph-style = syntax bold "#aee5be"
-	map-styles = bold magenta => syntax "#ffddff", bold cyan => syntax "#bfefff"
 [delta "dark"]
+	features = moved-dark
 	syntax-theme = Modus Vivendi
 	line-numbers-minus-style = "#b81a1f"
 	line-numbers-plus-style = "#237f3f"
@@ -25,6 +34,12 @@
 	minus-emph-style = syntax bold "#781a1f"
 	plus-style = syntax "#00381f"
 	plus-emph-style = syntax bold "#034f2f"
+[delta "moved-light"]
+	map-styles = bold magenta => syntax "#ffddff", bold cyan => syntax "#bfefff"
+[delta "moved-dark"]
 	map-styles = bold magenta => syntax "#552f5f", bold cyan => syntax "#004065"
 [interactive]
 	difffilter = delta --color-only
+[pager]
+	log = delta tui
+	show = delta tui
