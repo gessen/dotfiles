@@ -8,8 +8,7 @@
 	commit-decoration-style = yellow bold box
 	hunk-header-style = file line-number syntax
 	hunk-header-decoration-style = blue box
-[delta "modus-operandi"]
-	light = true
+[delta "light"]
 	syntax-theme = Modus Operandi
 	line-numbers-minus-style = "#d84a4f"
 	line-numbers-plus-style = "#6cc06c"
@@ -18,8 +17,7 @@
 	plus-style = syntax "#c1f2d1"
 	plus-emph-style = syntax bold "#aee5be"
 	map-styles = bold magenta => syntax "#ffddff", bold cyan => syntax "#bfefff"
-[delta "modus-vivendi"]
-	dark = true
+[delta "dark"]
 	syntax-theme = Modus Vivendi
 	line-numbers-minus-style = "#b81a1f"
 	line-numbers-plus-style = "#237f3f"

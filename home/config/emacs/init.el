@@ -5150,27 +5150,13 @@ if called with universal argument."
   :after magit
   :init
 
-  (defadvice! my--magit-delta-patch-args (args)
-    :filter-return #'magit-delta--make-delta-args
-    "Use the current frame's Delta feature instead of an explicit syntax theme.
-This also disables line numbers and decorations."
-    (let (filtered)
-      (while args
-        (let ((arg (pop args)))
-          (cond ((equal arg "--syntax-theme") (pop args))
-                ((string-prefix-p "--syntax-theme=" arg))
-                (t (push arg filtered)))))
-      (cons (if (eq (frame-parameter nil 'background-mode) 'dark)
-                "--features=modus-vivendi"
-              "--features=modus-operandi")
-            (nreverse filtered))))
-
-  (defadvice! my--magit-delta-unset-features (fn &rest args)
-    :around #'magit-delta-call-delta-and-convert-ansi-escape-sequences
-    "Ignore terminal-specific Delta features for this invocation."
-    (let ((process-environment (copy-sequence process-environment)))
-      (setenv "DELTA_FEATURES" nil)
-      (apply fn args)))
+  (defadvice! my--magit-delta--make-delta-args ()
+    :override #'magit-delta--make-delta-args
+    "Use the Delta feature matching the current frame's background."
+    (cons (if (eq (frame-parameter nil 'background-mode) 'dark)
+              "--features=dark"
+            "--features=light")
+          magit-delta-delta-args))
 
   (defun magit-delta-toggle ()
     "Toggles `magit-delta-mode' and refreshes Magit."
