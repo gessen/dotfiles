@@ -30,6 +30,7 @@ dotfiles:
   - config/kitty/no-preference-theme.auto.conf
   - config/mpv/input.conf
   - config/mpv/mpv.conf
+  - config/npm/npmrc
   - config/omp/agent/config.yml
   - config/ripgrep/config
   - config/rustfmt/rustfmt.toml
