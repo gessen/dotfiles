@@ -590,9 +590,9 @@ if test $status -eq 2
     end
 end
 
-# Copy current terminfo file to the given host
-abbr -a ssh-copy-terminfo --set-cursor \
-    infocmp -a '|' ssh % tic -x -o "'~/.terminfo'" /dev/stdin
+function ssh-copy-terminfo -d "Copy current terminfo entry to the given host"
+    infocmp -x | ssh $argv 'tic -x -o "$HOME/.terminfo" /dev/stdin'
+end
 
 ### Yazi
 
