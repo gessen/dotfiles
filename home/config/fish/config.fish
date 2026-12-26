@@ -21,9 +21,11 @@ set -gx RUSTUP_HOME $xdg_data_home/rustup
 
 ### Editor
 
-# Set both EDITOR and VISUAL to emacsclient with autostarted server
-set -gx EDITOR emacsclient --tty
-set -gx VISUAL $EDITOR
+if type -q emacs
+    # Set both EDITOR and VISUAL to emacsclient with autostarted server
+    set -gx EDITOR emacsclient --tty
+    set -gx VISUAL $EDITOR
+end
 
 # emacsclient starts emacs in daemon mode if it can't connect to it
 set -gx ALTERNATE_EDITOR
@@ -44,12 +46,20 @@ set -gx CMAKE_BUILD_PARALLEL_LEVEL (nproc)
 # Generates compile_commands.json by default
 set -gx CMAKE_EXPORT_COMPILE_COMMANDS ON
 
-# Use Ninja by default
-set -gx CMAKE_GENERATOR Ninja
+if type -q ninja
+    # Use Ninja by default
+    set -gx CMAKE_GENERATOR Ninja
+end
 
-# Use sccache by default
-set -gx CMAKE_C_COMPILER_LAUNCHER sccache
-set -gx CMAKE_CXX_COMPILER_LAUNCHER sccache
+if type -q sccache
+    # Use sccache by default
+    set -gx CMAKE_C_COMPILER_LAUNCHER sccache
+    set -gx CMAKE_CXX_COMPILER_LAUNCHER sccache
+else if type -q ccache
+    # Use ccache as fallback
+    set -gx CMAKE_C_COMPILER_LAUNCHER ccache
+    set -gx CMAKE_CXX_COMPILER_LAUNCHER ccache
+end
 
 # Output should be logged for failed tests
 set -gx CTEST_OUTPUT_ON_FAILURE ON
@@ -58,7 +68,9 @@ set -gx CTEST_OUTPUT_ON_FAILURE ON
 set -gx CTEST_PROGRESS_OUTPUT ON
 
 ### Input Method framework
-set -gx XMODIFIERS @im=fcitx
+if type -q fcitx5
+    set -gx XMODIFIERS @im=fcitx
+end
 
 ### Ninja
 
@@ -177,57 +189,73 @@ set -gx LESS $LESS
 
 ### Editor
 
-function ef -d "Open selected files with EDITOR or xdg-open with fd+fzf"
-    set -f fd_cmd fd --type file --color=always --print0
-    set -f fzf_execute '$EDITOR {+}'
-    set -f fzf_open 'for file in {+}; xdg-open "$file" 2>/dev/null; end'
-    set -f fzf_cmd fzf --ansi --layout=reverse --exit-0 --multi --read0 \
-        --preview="bat --style=default --color=always \
+if type -q fzf; and type -q fd
+    function ef -d "Open selected files with EDITOR or xdg-open with fd+fzf"
+        set -f fd_cmd fd --type file --color=always --print0
+        set -f fzf_execute '$EDITOR {+}'
+        set -f fzf_open 'for file in {+}; xdg-open "$file" 2>/dev/null; end'
+        set -f fzf_cmd fzf \
+            --ansi \
+            --layout=reverse \
+            --exit-0 \
+            --multi \
+            --read0 \
+            --preview="bat --style=default --color=always \
         --theme=$fish_terminal_color_theme \
         {}" \
-        --preview-window="up,60%" \
-        --bind="enter:execute($fzf_execute)+deselect-all" \
-        --bind="ctrl-o:execute-silent($fzf_open)+deselect-all"
-    $fd_cmd $argv | $fzf_cmd
+            --preview-window="up,60%" \
+            --bind="enter:execute($fzf_execute)+deselect-all" \
+            --bind="ctrl-o:execute-silent($fzf_open)+deselect-all"
+        $fd_cmd $argv | $fzf_cmd
+    end
 end
 
-function eg -d "Open files with EDITOR with rg+fzf"
-    test (count $argv) -gt 0; or return
+if type -q fzf; and type -q rg
+    function eg -d "Open files with EDITOR with rg+fzf"
+        test (count $argv) -gt 0; or return
 
-    set -f rg_cmd rg \
-        --no-heading \
-        --line-number \
-        --column \
-        --with-filename \
-        --color=always
+        set -f rg_cmd rg \
+            --no-heading \
+            --line-number \
+            --column \
+            --with-filename \
+            --color=always
 
-    if string match -q 'emacs*' -- $EDITOR[1]
-        set -f awk_format '{printf "+%s:%s%c%s%c", $2, $3, 0, $1, 0}'
-    else
-        set -f awk_format '{printf "%s:%s:%s%c", $1, $2, $3, 0}'
-    end
+        if string match -q 'emacs*' -- $EDITOR[1]
+            set -f awk_format '{printf "+%s:%s%c%s%c", $2, $3, 0, $1, 0}'
+        else
+            set -f awk_format '{printf "%s:%s:%s%c", $1, $2, $3, 0}'
+        end
 
-    set -f fzf_execute "printf '%s\n' {+1..3} \
+        set -f fzf_execute "printf '%s\n' {+1..3} \
         | awk -F: '$awk_format' \
         | xargs -0 $EDITOR"
 
-    set -f fzf_cmd fzf --ansi --layout=reverse --exit-0 --multi --delimiter=: \
-        --preview="bat --style=default --color=always \
+        set -f fzf_cmd fzf \
+            --ansi \
+            --layout=reverse \
+            --exit-0 \
+            --multi \
+            --delimiter=: \
+            --preview="bat --style=default --color=always \
         --theme=$fish_terminal_color_theme \
         --highlight-line={2} -- {1}" \
-        --preview-window="up,60%,+{2}+3/3,~3" \
-        --bind="enter:execute($fzf_execute)+deselect-all"
+            --preview-window="up,60%,+{2}+3/3,~3" \
+            --bind="enter:execute($fzf_execute)+deselect-all"
 
-    $rg_cmd $argv | $fzf_cmd
+        $rg_cmd $argv | $fzf_cmd
+    end
 end
 
-abbr -a ec emacsclient --tty
-abbr -a ecg emacsclient --create-frame --no-wait
-abbr -a mg emacsclient --tty --eval '"(magit-status)"'
-abbr -a mgg emacsclient --create-frame --no-wait --eval '"(magit-status)"'
+if type -q emacs
+    abbr -a e emacs
+    abbr -a et emacs --tty
 
-abbr -a e emacs
-abbr -a et emacs -nw
+    abbr -a ec emacsclient --tty
+    abbr -a ecg emacsclient --create-frame --no-wait
+    abbr -a mg emacsclient --tty --eval '"(magit-status)"'
+    abbr -a mgg emacsclient --create-frame --no-wait --eval '"(magit-status)"'
+end
 
 abbr -a se sudoedit
 
@@ -238,206 +266,208 @@ abbr -a hcs history clear-session
 
 ### Git
 
-function git-master-branch -d "Print Git master branch"
-    git rev-parse --git-dir &>/dev/null; or return
-    for ref in refs/heads/{master,main,trunk}
-        if git show-ref --verify --quiet $ref
-            echo $ref | string replace refs/heads/ ""
-            return
+if type -q git
+    function git-master-branch -d "Print Git master branch"
+        git rev-parse --git-dir &>/dev/null; or return
+        for ref in refs/heads/{master,main,trunk}
+            if git show-ref --verify --quiet $ref
+                echo $ref | string replace refs/heads/ ""
+                return
+            end
+        end
+        for ref in refs/remotes/origin/{master,main,trunk}
+            if git show-ref --verify --quiet $ref
+                echo $ref | string replace refs/remotes/origin/ ""
+                return
+            end
         end
     end
-    for ref in refs/remotes/origin/{master,main,trunk}
-        if git show-ref --verify --quiet $ref
-            echo $ref | string replace refs/remotes/origin/ ""
-            return
+
+    function git-develop-branch -d "Print Git develop branch"
+        git rev-parse --git-dir &>/dev/null; or return
+        for ref in refs/heads/{dev,devel,develop}
+            if git show-ref --verify --quiet $ref
+                echo $ref | string replace refs/heads/ ""
+                return
+            end
+        end
+        for ref in refs/remotes/origin/{dev,devel,develop}
+            if git show-ref --verify --quiet $ref
+                echo $ref | string replace refs/remotes/origin/ ""
+                return
+            end
         end
     end
-end
 
-function git-develop-branch -d "Print Git develop branch"
-    git rev-parse --git-dir &>/dev/null; or return
-    for ref in refs/heads/{dev,devel,develop}
-        if git show-ref --verify --quiet $ref
-            echo $ref | string replace refs/heads/ ""
-            return
-        end
+    function git-wip -d "Commit all changes in Git tree"
+        git add --all || return 128
+        git rm (git ls-files --deleted) 2>/dev/null
+        git commit --no-verify --no-gpg-sign --message --wip--
     end
-    for ref in refs/remotes/origin/{dev,devel,develop}
-        if git show-ref --verify --quiet $ref
-            echo $ref | string replace refs/remotes/origin/ ""
-            return
-        end
+
+    function git-unwip -d "Reset last commit if it was WIP"
+        git rev-list --max-count=1 --format="%s" HEAD | grep --quiet "\--wip--"
+        and git reset HEAD~1
     end
-end
 
-function git-wip -d "Commit all changes in Git tree"
-    git add --all || return 128
-    git rm (git ls-files --deleted) 2>/dev/null
-    git commit --no-verify --no-gpg-sign --message --wip--
-end
-
-function git-unwip -d "Reset last commit if it was WIP"
-    git rev-list --max-count=1 --format="%s" HEAD | grep --quiet "\--wip--"
-    and git reset HEAD~1
-end
-
-function git-unwip-all -d "Reset all WIP commits"
-    set -f commit (git log --grep="--wip--" --invert-grep --max-count=1 \
+    function git-unwip-all -d "Reset all WIP commits"
+        set -f commit (git log --grep="--wip--" --invert-grep --max-count=1 \
         --format=format:%H)
-    if test -n "$commit"; and test "$commit" != (git rev-parse HEAD)
-        git reset $commit
+        if test -n "$commit"; and test "$commit" != (git rev-parse HEAD)
+            git reset $commit
+        end
     end
+
+    abbr -a ga git add
+    abbr -a gaa git add --all
+    abbr -a gap git add --patch
+    abbr -a gau git add --update
+
+    abbr -a gbs git bisect
+    abbr -a gbsb git bisect bad
+    abbr -a gbsg git bisect good
+    abbr -a gbsr git bisect reset
+    abbr -a gbss git bisect start
+
+    abbr -a gbl git blame -w
+
+    abbr -a gb git branch
+    abbr -a gba git branch --all
+    abbr -a gbd git branch --delete
+    abbr -a gbD git branch --delete --force
+    abbr -a gbg git branch -vv '|' grep '": gone\]"'
+    abbr -a gbm git branch --move
+    abbr -a gbnm git branch --no-merged
+    abbr -a gbr git branch --remote
+
+    abbr -a gco git checkout
+    abbr -a gcd git checkout '(git-develop-branch)'
+    abbr -a gcm git checkout '(git-master-branch)'
+
+    abbr -a gcp git cherry-pick
+    abbr -a gcpa git cherry-pick --abort
+    abbr -a gcpc git cherry-pick --continue
+
+    abbr -a gclean git clean --interactive -d
+
+    abbr -a gcl git clone
+    abbr -a gcl1 git clone --depth=1
+
+    abbr -a gc git commit
+    abbr -a gcs git commit --gpg-sign
+    abbr -a gcss git commit --gpg-sign --signoff
+    abbr -a gc! git commit --amend
+    abbr -a gcn! git commit --no-edit --amend
+    abbr -a gcs! git commit --gpg-sign --amend
+    abbr -a gcss! git commit --gpg-sign --signoff --amend
+
+    abbr -a gcf git config --list
+    abbr -a gdct git describe --tags '(git rev-list --tags --max-count=1)'
+
+    abbr -a gd git diff
+    abbr -a gds git diff --staged
+    abbr -a gd2 git -c delta.side-by-side=true diff
+    abbr -a gd2s git -c delta.side-by-side=true diff --staged
+    abbr -a gdt git -c diff.external=difft diff
+    abbr -a gdts git -c diff.external=difft diff --staged
+    abbr -a gdw git diff --word-diff
+    abbr -a gdws git diff --word-diff --staged
+    abbr -a gdu git diff @{upstream}
+    abbr -a gduc git diff @ @{upstream}
+    abbr -a gdtool git difftool
+    abbr -a gdtoolg git difftool --gui
+
+    abbr -a gf git fetch
+
+    abbr -a gF git pull
+
+    abbr -a gcount git shortlog --summary --numbered
+    abbr -a gl git log
+    abbr -a glg git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"'
+    abbr -a glga git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"' --all
+    abbr -a glgd git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset"'
+    abbr -a glgs git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"' --stat
+    abbr -a glo git log --oneline
+    abbr -a glog git log --oneline --graph --all
+    abbr -a gls git log --stat
+    abbr -a glsp git log --stat --patch
+
+    abbr -a gignored git ls-files -t '|' string match "'S *'"
+
+    abbr -a gm git merge
+    abbr -a gmff git merge --ff-only
+    abbr -a gma git merge --abort
+    abbr -a gmc git merge --continue
+    abbr -a gms git merge --squash
+    abbr -a gmtool git mergetool
+    abbr -a gmtoolg git mergetool --gui
+
+    abbr -a gp git push
+    abbr -a gpf git push --force-with-lease --force-if-includes
+
+    abbr -a grb git rebase
+    abbr -a grba git rebase --abort
+    abbr -a grbc git rebase --continue
+    abbr -a grbi git rebase --interactive
+    abbr -a grbd git rebase '(git-develop-branch)'
+    abbr -a grbm git rebase '(git-master-branch)'
+    abbr -a grbod git rebase origin/'(git-develop-branch)'
+    abbr -a grbom git rebase origin/'(git-master-branch)'
+    abbr -a grbud git rebase upstream/'(git-develop-branch)'
+    abbr -a grbum git rebase upstream/'(git-master-branch)'
+
+    abbr -a gr git remote
+    abbr -a grv git remote --verbose
+
+    abbr -a gpristine git reset --hard '&&' git clean --force -dfx
+    abbr -a grh git reset
+    abbr -a grhh git reset --hard
+    abbr -a grhu git reset --hard @{upstream}
+
+    abbr -a grs git restore
+    abbr -a grss git restore --source
+    abbr -a grst git restore --staged
+
+    abbr -a grm git rm
+    abbr -a grmc git rm --cached
+
+    abbr -a gsh git show
+    abbr -a gshs git show --stat
+    abbr -a gshn git show --no-patch
+
+    abbr -a gsta git stash push
+    abbr -a gstc git stash clear
+    abbr -a gstd git stash drop
+    abbr -a gstl git stash list
+    abbr -a gstp git stash pop
+    abbr -a gsts git stash show --patch
+    abbr -a gstu git stash push --include-untracked
+
+    abbr -a gst git status
+    abbr -a gsl git status --long
+
+    abbr -a gsd git switch '(git-develop-branch)'
+    abbr -a gsm git switch '(git-master-branch)'
+    abbr -a gsw git switch
+    abbr -a gswc git switch --create
+    abbr -a gswd git switch --detach
+
+    abbr -a gta git tag --annotate
+    abbr -a gts git tag --sign
+    abbr -a gtv git tag '|' sort -V
+
+    abbr -a gignore git update-index --skip-worktree
+    abbr -a gunignore git update-index --no-skip-worktree
+
+    abbr -a gw git worktree
+    abbr -a gwa git worktree add
+    abbr -a gwl git worktree list
+    abbr -a gwr git worktree remove
+
+    abbr -a gwip git-wip
+    abbr -a gunwip git-unwip
+    abbr -a gunwipall git-unwip-all
 end
-
-abbr -a ga git add
-abbr -a gaa git add --all
-abbr -a gap git add --patch
-abbr -a gau git add --update
-
-abbr -a gbs git bisect
-abbr -a gbsb git bisect bad
-abbr -a gbsg git bisect good
-abbr -a gbsr git bisect reset
-abbr -a gbss git bisect start
-
-abbr -a gbl git blame -w
-
-abbr -a gb git branch
-abbr -a gba git branch --all
-abbr -a gbd git branch --delete
-abbr -a gbD git branch --delete --force
-abbr -a gbg git branch -vv '|' grep '": gone\]"'
-abbr -a gbm git branch --move
-abbr -a gbnm git branch --no-merged
-abbr -a gbr git branch --remote
-
-abbr -a gco git checkout
-abbr -a gcd git checkout '(git-develop-branch)'
-abbr -a gcm git checkout '(git-master-branch)'
-
-abbr -a gcp git cherry-pick
-abbr -a gcpa git cherry-pick --abort
-abbr -a gcpc git cherry-pick --continue
-
-abbr -a gclean git clean --interactive -d
-
-abbr -a gcl git clone
-abbr -a gcl1 git clone --depth=1
-
-abbr -a gc git commit
-abbr -a gcs git commit --gpg-sign
-abbr -a gcss git commit --gpg-sign --signoff
-abbr -a gc! git commit --amend
-abbr -a gcn! git commit --no-edit --amend
-abbr -a gcs! git commit --gpg-sign --amend
-abbr -a gcss! git commit --gpg-sign --signoff --amend
-
-abbr -a gcf git config --list
-abbr -a gdct git describe --tags '(git rev-list --tags --max-count=1)'
-
-abbr -a gd git diff
-abbr -a gds git diff --staged
-abbr -a gd2 git -c delta.side-by-side=true diff
-abbr -a gd2s git -c delta.side-by-side=true diff --staged
-abbr -a gdt git -c diff.external=difft diff
-abbr -a gdts git -c diff.external=difft diff --staged
-abbr -a gdw git diff --word-diff
-abbr -a gdws git diff --word-diff --staged
-abbr -a gdu git diff @{upstream}
-abbr -a gduc git diff @ @{upstream}
-abbr -a gdtool git difftool
-abbr -a gdtoolg git difftool --gui
-
-abbr -a gf git fetch
-
-abbr -a gF git pull
-
-abbr -a gcount git shortlog --summary --numbered
-abbr -a gl git log
-abbr -a glg git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"'
-abbr -a glga git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"' --all
-abbr -a glgd git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset"'
-abbr -a glgs git log --graph --pretty='"%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset"' --stat
-abbr -a glo git log --oneline
-abbr -a glog git log --oneline --graph --all
-abbr -a gls git log --stat
-abbr -a glsp git log --stat --patch
-
-abbr -a gignored git ls-files -t '|' string match "'S *'"
-
-abbr -a gm git merge
-abbr -a gmff git merge --ff-only
-abbr -a gma git merge --abort
-abbr -a gmc git merge --continue
-abbr -a gms git merge --squash
-abbr -a gmtool git mergetool
-abbr -a gmtoolg git mergetool --gui
-
-abbr -a gp git push
-abbr -a gpf git push --force-with-lease --force-if-includes
-
-abbr -a grb git rebase
-abbr -a grba git rebase --abort
-abbr -a grbc git rebase --continue
-abbr -a grbi git rebase --interactive
-abbr -a grbd git rebase '(git-develop-branch)'
-abbr -a grbm git rebase '(git-master-branch)'
-abbr -a grbod git rebase origin/'(git-develop-branch)'
-abbr -a grbom git rebase origin/'(git-master-branch)'
-abbr -a grbud git rebase upstream/'(git-develop-branch)'
-abbr -a grbum git rebase upstream/'(git-master-branch)'
-
-abbr -a gr git remote
-abbr -a grv git remote --verbose
-
-abbr -a gpristine git reset --hard '&&' git clean --force -dfx
-abbr -a grh git reset
-abbr -a grhh git reset --hard
-abbr -a grhu git reset --hard @{upstream}
-
-abbr -a grs git restore
-abbr -a grss git restore --source
-abbr -a grst git restore --staged
-
-abbr -a grm git rm
-abbr -a grmc git rm --cached
-
-abbr -a gsh git show
-abbr -a gshs git show --stat
-abbr -a gshn git show --no-patch
-
-abbr -a gsta git stash push
-abbr -a gstc git stash clear
-abbr -a gstd git stash drop
-abbr -a gstl git stash list
-abbr -a gstp git stash pop
-abbr -a gsts git stash show --patch
-abbr -a gstu git stash push --include-untracked
-
-abbr -a gst git status
-abbr -a gsl git status --long
-
-abbr -a gsd git switch '(git-develop-branch)'
-abbr -a gsm git switch '(git-master-branch)'
-abbr -a gsw git switch
-abbr -a gswc git switch --create
-abbr -a gswd git switch --detach
-
-abbr -a gta git tag --annotate
-abbr -a gts git tag --sign
-abbr -a gtv git tag '|' sort -V
-
-abbr -a gignore git update-index --skip-worktree
-abbr -a gunignore git update-index --no-skip-worktree
-
-abbr -a gw git worktree
-abbr -a gwa git worktree add
-abbr -a gwl git worktree list
-abbr -a gwr git worktree remove
-
-abbr -a gwip git-wip
-abbr -a gunwip git-unwip
-abbr -a gunwipall git-unwip-all
 
 ### Atuin
 
@@ -554,8 +584,10 @@ end
 
 ### Ripgrep
 
-# Grep with syntax highlighting
-abbr -a rgd --set-cursor rg --json --context=3 % '|' delta
+if type -q rg
+    # Grep with syntax highlighting
+    abbr -a rgd --set-cursor rg --json --context=3 % '|' delta
+end
 
 ### Rsync
 
@@ -596,17 +628,17 @@ end
 
 ### Yazi
 
-function y --wraps yazi -d "Start Yazi but change CWD after exit"
-    set tmp (mktemp -t "yazi-cwd.XXXXXX")
-    yazi $argv --cwd-file="$tmp"
-    if set cwd (command cat -- $tmp); and test -n "$cwd"; and test $cwd != $PWD
-        builtin cd -- $cwd
-    end
-    command rm -f -- $tmp
-    commandline --function repaint
-end
-
 if type -q yazi
+    function y --wraps yazi -d "Start Yazi but change CWD after exit"
+        set tmp (mktemp -t "yazi-cwd.XXXXXX")
+        yazi $argv --cwd-file="$tmp"
+        if set cwd (command cat -- $tmp); and test -n "$cwd"; and test $cwd != $PWD
+            builtin cd -- $cwd
+        end
+        command rm -f -- $tmp
+        commandline --function repaint
+    end
+
     bind ctrl-o y
 end
 
