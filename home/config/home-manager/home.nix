@@ -38,6 +38,7 @@
       jjui
       jq
       jujutsu
+      kitty.terminfo
       less
       librsync
       libsysprof-capture
