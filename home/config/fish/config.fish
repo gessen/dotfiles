@@ -37,7 +37,7 @@ set -gx RUSTUP_HOME $xdg_data_home/rustup
 
 if type -q emacs
     # Set both EDITOR and VISUAL to emacsclient with autostarted server
-    set -gx EDITOR emacsclient --tty
+    set -gx EDITOR emacsclient --create-frame
     set -gx VISUAL $EDITOR
 end
 
