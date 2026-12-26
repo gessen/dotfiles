@@ -730,6 +730,24 @@ function ssh-copy-terminfo -d "Copy current terminfo entry to the given host"
     infocmp -x | ssh $argv 'tic -x -o "$HOME/.terminfo" /dev/stdin'
 end
 
+function ssh-copy-lessenv -d "Copy less settings to the given host"
+    echo '
+        case "${SHELL##*/}" in
+            bash)     rc="$HOME/.bashrc" ;;
+            zsh)      rc="${ZDOTDIR:-$HOME}/.zshrc" ;;
+            sh|dash|ash|ksh) rc="$HOME/.profile" ;;
+            *)
+                echo "Unsupported shell: $SHELL" >&2
+                exit 1
+                ;;
+        esac
+
+        line="export LESS=\"-iMRswXz-4#5\""
+        grep -qxF "$line" "$rc" 2>/dev/null ||
+            printf "\n%s\n" "$line" >> "$rc"
+    ' | ssh $argv 'sh -s'
+end
+
 ### Yazi
 
 if type -q yazi
