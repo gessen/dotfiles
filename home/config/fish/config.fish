@@ -317,6 +317,40 @@ if type -q fzf; and type -q rg
     end
 end
 
+if type -q fzf; and type -q ast-grep
+    function ast-eg -d "Open files with EDITOR with ast-grep+fzf"
+        test (count $argv) -gt 0; or return
+
+        set -f ast_grep_cmd ast-grep run \
+            --heading=never \
+            --color=always \
+            --pattern
+
+        if string match -q 'emacs*' -- $EDITOR[1]
+            set -f awk_format '{printf "+%s%c%s%c", $2, 0, $1, 0}'
+        else
+            set -f awk_format '{printf "%s:%s%c", $1, $2, 0}'
+        end
+
+        set -f fzf_execute "printf '%s\n' {+1..3} \
+        | awk -F: '$awk_format' \
+        | xargs -0 $EDITOR"
+
+        set -f fzf_cmd fzf \
+            --ansi \
+            --layout=reverse \
+            --exit-0 \
+            --multi \
+            --delimiter=: \
+            --preview="bat --style=default --color=always \
+        --theme='$fish_terminal_color_theme' \
+        --highlight-line={2} -- {1}" \
+            --preview-window="up,60%,+{2}+3/3,~3" \
+            --bind="enter:execute($fzf_execute)+deselect-all"
+        $ast_grep_cmd $argv | $fzf_cmd
+    end
+end
+
 if type -q emacs
     abbr -a e emacs
     abbr -a et emacs --tty
