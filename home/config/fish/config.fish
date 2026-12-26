@@ -722,6 +722,10 @@ if test $status -eq 2
     end
 end
 
+# Add SSH key
+ssh-add -l | grep -q (ssh-keygen -lf $HOME/.ssh/id_rsa | awk '{print $2}')
+or ssh-add
+
 function ssh-copy-terminfo -d "Copy current terminfo entry to the given host"
     infocmp -x | ssh $argv 'tic -x -o "$HOME/.terminfo" /dev/stdin'
 end
