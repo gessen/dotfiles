@@ -7,14 +7,18 @@ enabledModels:
   - github-copilot/gpt-6.1-terra
   - github-copilot/gpt-6.2-sol
   - github-copilot/gpt-6.3-astra
+  - openai-codex/gpt-6-luna
+  - openai-codex/gpt-6.1-terra
+  - openai-codex/gpt-6.2-sol
+  - openai-codex/gpt-6.3-astra
 modelRoles:
-  default: github-copilot/gpt-6.3-astra:low
-  smol: github-copilot/gpt-6-luna:high
-  slow: github-copilot/gpt-6.3-astra:medium
-  plan: github-copilot/gpt-6.3-astra:high
-  commit: github-copilot/gpt-6.2-sol:high
-  task: github-copilot/gpt-6.2-sol:high
-  advisor: github-copilot/gpt-6.3-astra:medium
+  default: openai-codex/gpt-6.3-astra:low
+  smol: openai-codex/gpt-6-luna:high
+  slow: openai-codex/gpt-6.3-astra:medium
+  plan: openai-codex/gpt-6.3-astra:high
+  commit: openai-codex/gpt-6.2-sol:high
+  task: openai-codex/gpt-6.2-sol:high
+  advisor: openai-codex/gpt-6.3-astra:medium
 symbolPreset: nerd
 theme:
   dark: titanium
