@@ -23,7 +23,7 @@ set -gx RUSTUP_HOME $xdg_data_home/rustup
 
 if type -q emacs
     # Set both EDITOR and VISUAL to emacsclient with autostarted server
-    set -gx EDITOR emacsclient --tty
+    set -gx EDITOR emacsclient -t
     set -gx VISUAL $EDITOR
 end
 
@@ -251,11 +251,11 @@ if type -q emacs
     abbr -a e emacs
     abbr -a et emacs -nw
 
-    abbr -a ec emacsclient --tty
-    abbr -a mg emacsclient --tty --eval '"(magit-status)"'
+    abbr -a ec emacsclient -t
+    abbr -a mg emacsclient -te '"(magit-status)"'
 
-    abbr -a ecg emacsclient --create-frame --no-wait
-    abbr -a mgg emacsclient --create-frame --no-wait --eval '"(magit-status)"'
+    abbr -a ecg emacsclient -cn
+    abbr -a mgg emacsclient -cne '"(magit-status)"'
 end
 
 abbr -a se sudoedit
