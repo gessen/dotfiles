@@ -1,6 +1,7 @@
 Include conf.d/*.conf
 
 Host *
+    AddKeysToAgent yes
     Compression yes
     ControlMaster auto
     ControlPath ~/.ssh/master-%r@%h:%p
