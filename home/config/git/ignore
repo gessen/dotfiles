@@ -87,3 +87,7 @@ CMakeUserPresets.json
 *.tmproj
 *.tmproject
 tmtags/
+
+# Stormcloud
+/.sccache/
+!/build_scripts/
