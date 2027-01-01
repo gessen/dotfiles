@@ -59,29 +59,41 @@ DOCSTRING and BODY are as in `defun'."
      ',name))
 
 (defmacro defhook! (name arglist hooks docstring &rest body)
-  "Define a function called NAME and add it to a hook.
-ARGLIST is as in `defun'. HOOKS is a list of hooks to which to
-add the function, or just a single hook. DOCSTRING and BODY are
-as in `defun'."
+  "Define a function called NAME and add it to HOOKS.
+ARGLIST is as in `defun'.  HOOKS is a hook symbol or a list of
+hook symbols.  DOCSTRING and BODY are as in `defun'.
+
+BODY may start with :depth DEPTH, where DEPTH is a literal
+integer passed to `add-hook'."
   (declare (indent 2)
            (doc-string 4))
   (unless (listp hooks)
     (setq hooks (list hooks)))
+  (unless hooks
+    (error "Expected at least one hook"))
   (dolist (hook hooks)
-    (unless (string-match-p "-\\(hook\\|functions\\)$" (symbol-name hook))
-      (error "Symbol `%S' is not a hook" hook)))
+    (unless (and (symbolp hook)
+                 (string-match-p (rx "-" (or "hook" "functions") string-end)
+                                 (symbol-name hook)))
+      (error "Invalid hook name: %S" hook)))
   (unless (stringp docstring)
-    (error "No docstring provided for `my-defhook'"))
-  (let ((hooks-str (format "`%S'" (car hooks))))
-    (dolist (hook (cdr hooks))
-      (setq hooks-str (format "%s\nand `%S'" hooks-str hook)))
+    (error "No docstring provided for `defhook!'"))
+  (let ((depth 0)
+        (hooks-str (mapconcat (lambda (hook) (format "`%S'" hook))
+                              hooks "\nand ")))
+    (when (eq (car body) :depth)
+      (unless (integerp (cadr body))
+        (error "Expected an integer after :depth"))
+      (setq depth (cadr body)
+            body (cddr body)))
     `(progn
        (defun ,name ,arglist
          ,(format "%s\n\nThis function is for use in %s."
                   docstring hooks-str)
          ,@body)
-       (dolist (hook ',hooks)
-         (add-hook hook ',name)))))
+       ,@(mapcar (lambda (hook)
+                   `(add-hook ',hook #',name ,depth))
+                 hooks))))
 
 (defun advice-silence-messages! (func &rest args)
   "Invoke FUNC with ARGS, silencing all messages.
