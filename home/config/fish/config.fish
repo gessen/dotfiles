@@ -253,9 +253,11 @@ if type -q emacs
 
     abbr -a ec emacsclient -t
     abbr -a mg emacsclient -te '"(magit-status)"'
+    abbr -a mj emacsclient -te '"(majutsu-log)"'
 
     abbr -a ecg emacsclient -cn
     abbr -a mgg emacsclient -cne '"(magit-status)"'
+    abbr -a mjg emacsclient -cne '"(majutsu-log)"'
 end
 
 abbr -a se sudoedit
@@ -263,6 +265,7 @@ abbr -a se sudoedit
 if test "$INSIDE_EMACS" = ghostel
     abbr -a f ghostel_cmd find-file
     abbr -a g ghostel_cmd magit-status-setup-buffer '(pwd)'
+    abbr -a j ghostel_cmd majutsu-log-setup-buffer
 end
 
 ### History
