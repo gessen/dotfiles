@@ -313,7 +313,7 @@ NAME and ARGS are as in `use-package'."
 (defconst my-leader-key "M-m"
   "The leader key.")
 
-(defconst my-major-mode-leader-key "C-M-m"
+(defconst my-major-mode-leader-key "C-c"
   "Major mode leader key.")
 
 (defconst my-major-mode-leader-key-alt "M-m m"
