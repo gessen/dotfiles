@@ -40,6 +40,7 @@ packages:
   - meson
   - mold
   - mpv
+  - noto-fonts
   - nuspell
   - openssh
   - pacman-contrib
