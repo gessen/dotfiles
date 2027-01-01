@@ -994,6 +994,8 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
 ;; it will just redirect you to the existing buffer.
 (setq find-file-suppress-same-file-warnings t)
 
+(setopt trusted-content :all)
+
 (set-prefixes! "f e" "emacs")
 
 (set-leader-keys!
